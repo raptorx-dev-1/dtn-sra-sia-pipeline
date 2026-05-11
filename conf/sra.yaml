@@ -1,0 +1,29 @@
+# Storm Risk Analytics (SRA) — region/FIPS-keyed hourly forecasts.
+# Updates 4x/day; no historical access.
+
+source: sra
+base_url: https://sra.dtn.com/v1
+audience: https://sra.dtn.com/v1
+
+secret_keys:
+  client_id: SRA_CLIENT_ID
+  client_secret: SRA_CLIENT_SECRET
+
+schedule:
+  cron: "0 30 13 * * ?"           # daily 13:30 UTC, ~30 min after the 13Z model cycle
+  timezone: UTC
+
+ingest:
+  forecast_horizon_days: 7
+  prediction_types:
+    - customers-out
+    - risk-index
+  region_strategy: discover       # call /regions and iterate; alt: explicit
+  explicit_regions: []
+  pull_endpoints:
+    - regions
+    - fips_by_region
+    - predictions
+    - geo_summary
+  polygon:
+    enabled: false                # PUT /predictions/polygon — off until a consumer wires polygons

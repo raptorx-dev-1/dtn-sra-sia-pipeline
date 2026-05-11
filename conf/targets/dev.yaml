@@ -1,0 +1,8 @@
+unity_catalog:
+  catalog: sia_dev
+
+secrets:
+  provider: task_params
+
+observability:
+  log_level: DEBUG

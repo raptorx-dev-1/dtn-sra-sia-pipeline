@@ -1,0 +1,10 @@
+unity_catalog:
+  catalog: sia_staging
+
+secrets:
+  provider: databricks
+  databricks:
+    scope: dtn-ingestion-staging
+
+observability:
+  log_level: INFO

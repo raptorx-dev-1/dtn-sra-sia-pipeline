@@ -1,0 +1,14 @@
+resources:
+  schemas:
+    bronze:
+      catalog_name: ${var.catalog}
+      name: bronze
+      comment: "Raw API responses from DTN SRA + SIA, idempotent on (run_id, endpoint, request_hash)."
+    silver:
+      catalog_name: ${var.catalog}
+      name: silver
+      comment: "Typed per-entity tables; SIA event lifecycle is the load-bearing one."
+    gold:
+      catalog_name: ${var.catalog}
+      name: gold
+      comment: "Curated roll-ups for downstream consumers."

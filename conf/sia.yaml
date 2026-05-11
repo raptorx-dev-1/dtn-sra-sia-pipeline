@@ -1,0 +1,42 @@
+# Storm Impact Analytics (SIA) — event-driven storm forecasts.
+# Polled hourly; per-event endpoints fan out from /weather-events.
+
+source: sia
+base_url: https://sia.dtn.com/v1
+audience: https://sia.dtn.com
+
+secret_keys:
+  client_id: SIA_CLIENT_ID
+  client_secret: SIA_CLIENT_SECRET
+
+schedule:
+  cron: "0 0 * * * ?"             # hourly, top of the hour
+  timezone: UTC
+
+ingest:
+  poll_endpoints:
+    - health_check
+    - weather_events
+    - hourly_predictions
+    - service_area_geojson
+  per_event_endpoints:
+    - event_predictions
+    - similar_storms
+    - event_geojson
+  geo_levels:
+    event_geojson:
+      - State
+      - Operation Center
+    event_predictions:
+      - State
+      - Territory
+    service_area_geojson:
+      - State
+  prediction_types:
+    - outages
+  weather_events_window_hours: 24
+  fanout_max_workers: 8
+
+lifecycle:
+  close_after_missed_polls: 3
+  closed_event_relookup_days: 0

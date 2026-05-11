@@ -1,0 +1,76 @@
+resources:
+  jobs:
+    sra_ingest:
+      name: "[${bundle.target}] SRA Ingest"
+      schedule:
+        quartz_cron_expression: "0 30 13 * * ?"
+        timezone_id: UTC
+        pause_status: ${var.sra_pause_status}
+      max_concurrent_runs: 1
+      tags:
+        owner: data-platform
+        source: sra
+      parameters:
+        - name: config
+          default: ${var.config_root}/sra.yaml
+        - name: target
+          default: ${bundle.target}
+        - name: client_id
+          default: ""
+        - name: client_secret
+          default: ""
+
+      tasks:
+        - task_key: init
+          environment_key: serverless
+          python_wheel_task:
+            package_name: sia_ingestion
+            entry_point: bootstrap_uc
+            named_parameters:
+              config: "{{job.parameters.config}}"
+              target: "{{job.parameters.target}}"
+
+        - task_key: bronze
+          depends_on:
+            - task_key: init
+          environment_key: serverless
+          python_wheel_task:
+            package_name: sia_ingestion
+            entry_point: run_sra_bronze
+            named_parameters:
+              config: "{{job.parameters.config}}"
+              target: "{{job.parameters.target}}"
+              run-id: "{{job.run_id}}"
+              client-id: "{{job.parameters.client_id}}"
+              client-secret: "{{job.parameters.client_secret}}"
+
+        - task_key: silver
+          depends_on:
+            - task_key: bronze
+          environment_key: serverless
+          python_wheel_task:
+            package_name: sia_ingestion
+            entry_point: run_sra_silver
+            named_parameters:
+              config: "{{job.parameters.config}}"
+              target: "{{job.parameters.target}}"
+              run-id: "{{job.run_id}}"
+
+        - task_key: gold
+          depends_on:
+            - task_key: silver
+          environment_key: serverless
+          python_wheel_task:
+            package_name: sia_ingestion
+            entry_point: run_sra_gold
+            named_parameters:
+              config: "{{job.parameters.config}}"
+              target: "{{job.parameters.target}}"
+              run-id: "{{job.run_id}}"
+
+      environments:
+        - environment_key: serverless
+          spec:
+            client: "2"
+            dependencies:
+              - ../dist/*.whl

@@ -1,0 +1,41 @@
+[
+  {
+    "fips": {
+      "fedId": "27053",
+      "fedName": "Hennepin",
+      "fedParentId": "27",
+      "fedParentName": "Minnesota",
+      "fedParentAbbreviation": "MN",
+      "substationCount": 50,
+      "population": 1267416,
+      "totalArea": 607
+    },
+    "gfsDateTime": "2023-05-30T18:00",
+    "predictionType": "risk-index",
+    "weightingAlgorithm": "substation",
+    "weight": 50,
+    "predictions": [
+      {"predictionDateTime": "2023-05-30T19:00", "prediction": 7, "base": 4},
+      {"predictionDateTime": "2023-05-30T20:00", "prediction": 8, "base": 4}
+    ]
+  },
+  {
+    "fips": {
+      "fedId": "27137",
+      "fedName": "St. Louis",
+      "fedParentId": "27",
+      "fedParentName": "Minnesota",
+      "fedParentAbbreviation": "MN",
+      "substationCount": 30,
+      "population": 200000,
+      "totalArea": 6900
+    },
+    "gfsDateTime": "2023-05-30T18:00",
+    "predictionType": "risk-index",
+    "weightingAlgorithm": "substation",
+    "weight": 30,
+    "predictions": [
+      {"predictionDateTime": "2023-05-30T19:00", "prediction": 3, "base": 2}
+    ]
+  }
+]

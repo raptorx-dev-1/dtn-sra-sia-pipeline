@@ -1,0 +1,91 @@
+[build-system]
+requires = ["hatchling>=1.21"]
+build-backend = "hatchling.build"
+
+[project]
+name = "sia_ingestion"
+version = "0.1.0"
+description = "Azure Databricks ingestion pipeline for DTN Storm Risk Analytics (SRA) and Storm Impact Analytics (SIA) APIs."
+readme = "README.md"
+requires-python = ">=3.11"
+license = { text = "Proprietary" }
+authors = [{ name = "Data Platform" }]
+dependencies = [
+  "httpx>=0.27,<1.0",
+  "tenacity>=8.2,<10.0",
+  "pydantic>=2.6,<3.0",
+  "pyyaml>=6.0,<7.0",
+  "python-ulid>=2.2,<4.0",
+]
+
+[project.optional-dependencies]
+spark = [
+  "pyspark>=3.5,<4.0",
+  "delta-spark>=3.2,<4.0",
+]
+dev = [
+  "pytest>=8.0",
+  "pytest-cov>=5.0",
+  "pytest-mock>=3.12",
+  "respx>=0.21",
+  "ruff>=0.5",
+  "mypy>=1.10",
+  "types-PyYAML",
+  "pyspark>=3.5,<4.0",
+  "delta-spark>=3.2,<4.0",
+  "databricks-sdk>=0.30",
+  "poethepoet>=0.27",
+]
+
+[project.scripts]
+bootstrap_uc = "sia_ingestion.entrypoints.bootstrap_uc:main"
+run_sra_bronze = "sia_ingestion.entrypoints.run_sra_bronze:main"
+run_sra_silver = "sia_ingestion.entrypoints.run_sra_silver:main"
+run_sra_gold = "sia_ingestion.entrypoints.run_sra_gold:main"
+run_sia_bronze = "sia_ingestion.entrypoints.run_sia_bronze:main"
+run_sia_silver = "sia_ingestion.entrypoints.run_sia_silver:main"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/sia_ingestion"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+src = ["src", "tests"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP", "SIM", "RUF"]
+ignore = ["E501"]
+
+[tool.mypy]
+python_version = "3.11"
+strict = true
+files = [
+  "src/sia_ingestion/config",
+  "src/sia_ingestion/secrets",
+  "src/sia_ingestion/auth",
+  "src/sia_ingestion/http",
+  "src/sia_ingestion/clients",
+]
+ignore_missing_imports = true
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+markers = [
+  "databricks_only: requires Databricks runtime (skipped locally)",
+  "integration: integration smoke tests against a real Databricks workspace",
+]
+
+[tool.poe.tasks]
+install        = { cmd = "pip install -e .[dev]",                                help = "Install the package + dev deps in editable mode" }
+test           = { cmd = "pytest -q",                                            help = "Run the unit test suite" }
+"test:cov"     = { cmd = "pytest --cov=sia_ingestion --cov-report=term-missing", help = "Run tests with coverage" }
+lint           = { cmd = "ruff check src tests",                                 help = "Lint check (no fixes)" }
+format         = { shell = "ruff format src tests && ruff check --fix src tests",       help = "Auto-format and apply safe lint fixes" }
+"format:check" = { shell = "ruff format --check src tests && ruff check src tests",     help = "Verify formatting + lint without changes" }
+typecheck      = { cmd = "mypy",                                                 help = "Run mypy on typed modules" }
+validate       = { cmd = "databricks bundle validate -t dev",                    help = "Validate the DAB against the dev target" }
+"deploy:dev"   = { cmd = "databricks bundle deploy -t dev",                      help = "Deploy the DAB to the dev workspace" }
+"run:sra:dev"  = { cmd = "databricks bundle run sra_ingest -t dev",              help = "Trigger the dev SRA ingest job" }
+"run:sia:dev"  = { cmd = "databricks bundle run sia_ingest -t dev",              help = "Trigger the dev SIA ingest job" }
+clean          = { shell = "rm -rf build dist .pytest_cache .mypy_cache .ruff_cache .coverage htmlcov spark-warehouse metastore_db && find . -type d -name __pycache__ -exec rm -rf {} + && find . -name '*.egg-info' -exec rm -rf {} + && rm -f derby.log", help = "Remove build / cache / Spark scratch artefacts" }

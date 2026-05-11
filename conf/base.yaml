@@ -1,0 +1,27 @@
+# Shared configuration applied to every source and target.
+# Per-source files (sra.yaml, sia.yaml) and per-env overlays (targets/*.yaml)
+# deep-merge on top of this.
+
+unity_catalog:
+  catalog: sia
+  schemas:
+    bronze: bronze
+    silver: silver
+    gold: gold
+
+secrets:
+  provider: task_params           # swap to "databricks" in target overlay later
+
+observability:
+  log_level: INFO
+  emit_run_metrics_table: silver.ingestion_runs
+
+http:
+  timeout_seconds: 60
+  max_retries: 5
+  backoff_initial_seconds: 1.0
+  backoff_max_seconds: 30.0
+
+auth:
+  token_url: https://api.auth.dtn.com/v1/tokens/authorize
+  refresh_skew_seconds: 15

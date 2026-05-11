@@ -1,0 +1,10 @@
+unity_catalog:
+  catalog: sia
+
+secrets:
+  provider: databricks
+  databricks:
+    scope: dtn-ingestion-prod
+
+observability:
+  log_level: INFO

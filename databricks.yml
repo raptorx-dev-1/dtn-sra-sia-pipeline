@@ -1,0 +1,65 @@
+bundle:
+  name: sia_api_ingestion
+
+include:
+  - resources/jobs/*.yml
+  - resources/schemas/*.yml
+
+artifacts:
+  default:
+    type: whl
+    path: .
+    build: python -m hatch build -t wheel
+
+sync:
+  include:
+    - conf/**
+
+variables:
+  catalog:
+    description: Unity Catalog name (override per target)
+    default: sia_dev
+  config_root:
+    description: Workspace path where conf/ is synced by DAB
+    default: ${workspace.file_path}/conf
+  sra_pause_status:
+    description: PAUSED in dev, UNPAUSED in higher envs
+    default: PAUSED
+  sia_pause_status:
+    description: PAUSED in dev, UNPAUSED in higher envs
+    default: PAUSED
+  notification_email:
+    description: Failure notification address
+    default: ""
+
+targets:
+  dev:
+    mode: development
+    default: true
+    workspace:
+      host: https://<dev-workspace>.azuredatabricks.net
+    variables:
+      catalog: sia_dev
+      sra_pause_status: PAUSED
+      sia_pause_status: PAUSED
+    run_as:
+      user_name: ${workspace.current_user.userName}
+
+  staging:
+    mode: production
+    workspace:
+      host: https://<staging-workspace>.azuredatabricks.net
+    variables:
+      catalog: sia_staging
+      sra_pause_status: UNPAUSED
+      sia_pause_status: UNPAUSED
+    # Set run_as.service_principal_name in your local override or via CLI flags.
+
+  prod:
+    mode: production
+    workspace:
+      host: https://<prod-workspace>.azuredatabricks.net
+    variables:
+      catalog: sia
+      sra_pause_status: UNPAUSED
+      sia_pause_status: UNPAUSED
